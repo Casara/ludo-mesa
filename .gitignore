@@ -1,0 +1,29 @@
+# Dependencies and build output
+node_modules/
+dist/
+dev-dist/
+*.tsbuildinfo
+coverage/
+.cache/
+
+# Logs
+*.log
+npm-debug.log*
+
+# env file
+.env
+.env.*
+
+# Local working notes, not meant to be committed.
+NOTES.md
+TEMP.md
+
+# Claude Code. .claude/settings.json IS committed - it carries the project's
+# shared permission allowlist, derived from the Makefile targets. Anything
+# personal or machine-specific belongs in settings.local.json instead.
+.claude/settings.local.json
+
+# MCP servers of one machine (FigCraft attached to a local app): personal setup.
+.mcp.json
+
+.DS_Store

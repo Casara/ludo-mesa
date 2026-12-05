@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Ludo Mesa</title>
+    <meta name="description" content="Tabuleiro de Ludo para jogar em volta da mesa com dados de verdade. Funciona offline." />
+    <meta name="theme-color" content="#1b2433" />
+    <!-- Link previews (WhatsApp, Telegram, social networks): absolute URLs. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:site_name" content="Ludo Mesa" />
+    <meta property="og:title" content="Ludo Mesa" />
+    <meta property="og:description" content="O tabuleiro na tela, o dado na mão. Regras da casa configuráveis, offline, sem cadastro." />
+    <meta property="og:url" content="%SITE_URL%" />
+    <meta property="og:image" content="%SITE_URL%og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Um tabuleiro de Ludo com peões das quatro cores e três dados." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+    <!--
+      The page background before the stylesheet arrives: without it the
+      first frames are white, even in the dark theme. These two values copy
+      --color-bg from src/styles/theme.css (light and dark): keep them in
+      step. The only colors outside theme.css, because this runs before it.
+    -->
+    <style>
+      html {
+        background: #f4f1ea;
+      }
+      html[data-theme='dark'] {
+        background: #0f1420;
+        color-scheme: dark;
+      }
+    </style>
+    <!--
+      Applies the saved theme before the first paint, so a dark-theme user
+      never sees a white flash while React loads. The key must match
+      THEME_KEY in src/storage/theme.ts; "system" (or nothing saved) follows
+      the OS, and light is the fallback.
+    -->
+    <script>
+      (function () {
+        var theme = 'light';
+        try {
+          var saved = localStorage.getItem('ludo-mesa:theme');
+          if (saved === 'light' || saved === 'dark') theme = saved;
+          else if (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) theme = 'dark';
+        } catch (e) {}
+        document.documentElement.setAttribute('data-theme', theme);
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>O Ludo Mesa precisa de JavaScript para funcionar.</noscript>
+    <script type="module" src="./src/main.tsx"></script>
+  </body>
+</html>

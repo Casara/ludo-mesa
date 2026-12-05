@@ -1,0 +1,26 @@
+# Changelog
+
+All notable changes to this project are documented here.
+
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
+the versioning follows [Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+### Added
+
+- The first version: a Ludo board for playing with a real die. Tap the
+  number rolled, see the movable pieces and their destinations, tap to
+  move.
+- A footer with the author and the license, linking to the source code.
+- Every option of the rules manual, the presets Clássico brasileiro,
+  Dinâmico and Turbo, and custom rules.
+- Automatic pass when no piece can move, unlimited undo, the game saved
+  after every move and validated when reopened.
+- Play on after the winner (or stop at the winner), the ranking in order of
+  finishing and the highlights of the game.
+- Sharing the app and a game's result; a link preview image.
+- Light, dark and system themes; installable PWA that works offline and
+  keeps the screen on.
+- `design/ludo-mesa.figcraft`, every screen in both themes, rebuilt from
+  the code; screenshots of every screen in both READMEs.
