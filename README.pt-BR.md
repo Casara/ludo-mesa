@@ -18,7 +18,8 @@ Read this in [English](README.md).
 - Toque no número que saiu no dado; os peões que podem andar ganham um
   anel, e o destino de cada um um círculo tracejado (vermelho quando
   come). Toque no peão, no destino ou no movimento na lista embaixo do
-  tabuleiro.
+  tabuleiro. Cada peão mostra o seu número, o mesmo dos movimentos e do
+  histórico ("Peão 2: anda 3").
 - Todas as opções do manual de regras ([docs/regras.md](docs/regras.md)):
   sair da base com 6 ou com 1 e 6, início acelerado com um peão fora, três
   6 seguidos, casas seguras, o que a captura dá (nada, outra jogada ou um

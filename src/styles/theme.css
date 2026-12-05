@@ -66,6 +66,9 @@
   --color-blue: #2f6fd6;
   --color-blue-dark: #1f4c96;
   --color-blue-soft: #d5e3f8;
+  /* The number on a piece; on yellow, --color-piece-number-dark. */
+  --color-piece-number: #ffffff;
+  --color-piece-number-dark: #1b2433;
   --color-pip: #1b2433;
   --color-die: #ffffff;
 

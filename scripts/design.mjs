@@ -367,6 +367,20 @@ function board(size, game, { options = [], player = null } = {}) {
         strokeWeight: Math.max(1, c * 0.07),
         opacity: faded ? 0.35 : 1,
       });
+      // The number the texts use, as Board.tsx: not on pieces in the center.
+      if (!atCenter) {
+        const number = fixed(color === 'yellow' ? 'piece-number-dark' : 'piece-number');
+        layers.push({
+          type: 'frame',
+          name: `Número ${index + 1}`,
+          x: x * c - d / 2,
+          y: y * c - d / 2,
+          width: d,
+          height: d,
+          props: { fill: null, layout: 'horizontal', mainAlign: 'center', crossAlign: 'center', opacity: faded ? 0.35 : 1 },
+          children: [text(String(index + 1), 0.42 * c, 800, number)],
+        });
+      }
     });
   });
   return {

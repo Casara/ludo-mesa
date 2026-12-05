@@ -17,7 +17,8 @@ Leia isto em [português (Brasil)](README.pt-BR.md).
 
 - Tap the number the die shows; the movable pieces get a ring, and their
   destinations a dashed circle (red when the move captures). Tap the piece,
-  its destination or the move in the list under the board.
+  its destination or the move in the list under the board. Each piece
+  shows its number, the one the moves and the log use ("Peão 2: anda 3").
 - Every option of the rules manual ([docs/regras.md](docs/regras.md)):
   leaving the base with 6 or with 1 and 6, a quick start with one piece out,
   three 6s in a row, safe squares, what a capture gives (nothing, another

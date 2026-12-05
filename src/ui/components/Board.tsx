@@ -222,6 +222,13 @@ export function Board({ config, pieces, finished, options, player, onChoose, sta
           >
             {option && <circle className="board__ring" r="0.6" />}
             <circle className={`piece piece--${color}`} r={small ? 0.21 : 0.34} />
+            {/* The number the texts use ("peão 2"). Pieces in the center are
+                too small for it, and never move again. */}
+            {!small && (
+              <text className={`piece__number piece__number--${color}`} aria-hidden="true">
+                {index + 1}
+              </text>
+            )}
             {option && <circle className="board__hit" r="0.7" />}
           </g>
         );
