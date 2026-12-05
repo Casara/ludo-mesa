@@ -134,8 +134,15 @@ below. ADRs are not edited to change a decision: a new one supersedes them.
 - **TypeScript is pinned to `~6.0`**: typescript-eslint does not yet
   support TypeScript 7. Lift the pin with the matching `ignore` entry in
   `.github/dependabot.yml`. `@types/node` majors follow `.tool-versions`.
-- **Known `npm audit` findings are build-time only** (`glob`/`minimatch`
-  under `vite-plugin-pwa → workbox-build`); nothing from that chain ships.
+- **`glob` is overridden under `workbox-build`** (`overrides` in
+  `package.json`). `vite-plugin-pwa → workbox-build` asks for `glob` 11,
+  which (with its `minimatch`) has moderate advisories that are only fixed
+  from `glob` 14.0.6; Dependabot cannot update past the range, and the fix
+  npm suggests is a downgrade to `vite-plugin-pwa` 1.x. `workbox-build`
+  only calls `globSync`, whose API is the same in `glob` 14, and the
+  service worker's precache list was checked to be identical. It is
+  build-time code either way: nothing from that chain ships in `dist/`.
+  Remove the override once `workbox-build` accepts `glob` 14 or later.
 - **No commercial names.** The manual's "Padrão Ludo King" preset is
   "Dinâmico" in the app; the board is the classic, generic one. Never put
   another app's name or look in the UI.

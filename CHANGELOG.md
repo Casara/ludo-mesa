@@ -24,3 +24,9 @@ the versioning follows [Semantic Versioning](https://semver.org/).
   keeps the screen on.
 - `design/ludo-mesa.figcraft`, every screen in both themes, rebuilt from
   the code; screenshots of every screen in both READMEs.
+
+### Security
+
+- `glob` 14 under `workbox-build`, through an npm override, instead of the
+  `glob` 11 and `minimatch` 10 with moderate advisories that it asks for.
+  Build-time only: nothing from them reached the site.
