@@ -30,6 +30,12 @@ the versioning follows [Semantic Versioning](https://semver.org/).
 - Each piece on the board shows its number, the one the moves and the log
   use ("Peão 2: anda 3"), so it can be found at a glance.
 
+### Fixed
+
+- Pieces of one player on the same square: the lowest number, the one a
+  move takes, is now drawn on top. The others showed over it and covered
+  its tap area, so tapping the stack could do nothing.
+
 ### Security
 
 - `glob` 14 under `workbox-build`, through an npm override, instead of the

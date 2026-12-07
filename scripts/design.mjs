@@ -344,45 +344,53 @@ function board(size, game, { options = [], player = null } = {}) {
     }
   }
   const stacked = new Map();
+  const pieces = [];
   state.pieces.forEach((row, p) => {
     const color = colorOf(p);
     let home = 0;
     row.forEach((progress, index) => {
       const atCenter = progress !== null && progress >= CENTER;
       let [x, y] = piecePoint(color, index, progress, atCenter ? home++ : 0);
+      let layer = 0;
       if (progress !== null && !atCenter) {
         const key = `${x},${y}`;
-        const k = stacked.get(key) ?? 0;
-        stacked.set(key, k + 1);
-        x += k * 0.16;
-        y -= k * 0.16;
+        layer = stacked.get(key) ?? 0;
+        stacked.set(key, layer + 1);
+        x += layer * 0.16;
+        y -= layer * 0.16;
       }
-      const movable = p === player && options.some((o) => o.piece === index);
-      if (movable) ellipse('Pode andar', x, y, 1.2 * c, { fill: null, stroke: fixed('ring'), strokeWeight: Math.max(1.5, c * 0.1) });
-      const d = (progress !== null && progress >= CENTER ? 0.42 : 0.68) * c;
-      const faded = state.finishOrder.includes(p) && progress !== CENTER;
-      ellipse(`Peão ${COLOR_LABELS[color]} ${index + 1}`, x, y, d, {
-        fill: PIECE[color].main,
-        stroke: PIECE[color].dark,
-        strokeWeight: Math.max(1, c * 0.07),
-        opacity: faded ? 0.35 : 1,
-      });
-      // The number the texts use, as Board.tsx: not on pieces in the center.
-      if (!atCenter) {
-        const number = fixed(color === 'yellow' ? 'piece-number-dark' : 'piece-number');
-        layers.push({
-          type: 'frame',
-          name: `Número ${index + 1}`,
-          x: x * c - d / 2,
-          y: y * c - d / 2,
-          width: d,
-          height: d,
-          props: { fill: null, layout: 'horizontal', mainAlign: 'center', crossAlign: 'center', opacity: faded ? 0.35 : 1 },
-          children: [text(String(index + 1), 0.42 * c, 800, number)],
-        });
-      }
+      pieces.push({ p, color, index, progress, atCenter, x, y, layer });
     });
   });
+  // As Board.tsx: on a shared square the lowest number (the one a move
+  // takes) is drawn last, on top.
+  pieces.sort((a, b) => b.layer - a.layer);
+  for (const { p, color, index, progress, atCenter, x, y } of pieces) {
+    const movable = p === player && options.some((o) => o.piece === index);
+    if (movable) ellipse('Pode andar', x, y, 1.2 * c, { fill: null, stroke: fixed('ring'), strokeWeight: Math.max(1.5, c * 0.1) });
+    const d = (progress !== null && progress >= CENTER ? 0.42 : 0.68) * c;
+    const faded = state.finishOrder.includes(p) && progress !== CENTER;
+    ellipse(`Peão ${COLOR_LABELS[color]} ${index + 1}`, x, y, d, {
+      fill: PIECE[color].main,
+      stroke: PIECE[color].dark,
+      strokeWeight: Math.max(1, c * 0.07),
+      opacity: faded ? 0.35 : 1,
+    });
+    // The number the texts use, as Board.tsx: not on pieces in the center.
+    if (!atCenter) {
+      const number = fixed(color === 'yellow' ? 'piece-number-dark' : 'piece-number');
+      layers.push({
+        type: 'frame',
+        name: `Número ${index + 1}`,
+        x: x * c - d / 2,
+        y: y * c - d / 2,
+        width: d,
+        height: d,
+        props: { fill: null, layout: 'horizontal', mainAlign: 'center', crossAlign: 'center', opacity: faded ? 0.35 : 1 },
+        children: [text(String(index + 1), 0.42 * c, 800, number)],
+      });
+    }
+  }
   return {
     type: 'frame',
     name: 'Tabuleiro',

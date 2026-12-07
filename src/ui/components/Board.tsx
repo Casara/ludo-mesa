@@ -128,16 +128,21 @@ export function Board({ config, pieces, finished, options, player, onChoose, sta
       const color = colorOf(p);
       const atCenter = progress !== null && progress >= CENTER;
       let [x, y] = piecePoint(color, index, progress, atCenter ? home++ : 0);
+      let layer = 0;
       if (progress !== null && !atCenter) {
         const key = `${x},${y}`;
-        const k = stacked.get(key) ?? 0;
-        stacked.set(key, k + 1);
-        x += k * 0.16;
-        y -= k * 0.16;
+        layer = stacked.get(key) ?? 0;
+        stacked.set(key, layer + 1);
+        x += layer * 0.16;
+        y -= layer * 0.16;
       }
-      return { p, index, color, progress, x, y };
+      return { p, index, color, progress, x, y, layer };
     });
   });
+  // On a shared square the first piece (the lowest number, the one a move
+  // takes) is drawn last, on top: the others peek out behind it, and they
+  // do not cover its tap area.
+  placed.sort((a, b) => b.layer - a.layer);
 
   return (
     <svg
