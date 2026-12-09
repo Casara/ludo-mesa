@@ -69,6 +69,10 @@ export function RulesDialog({ open, rules, inGame, onClose }: RulesDialogProps) 
             <li>Um anel escuro marca os peões que podem andar; o destino aparece tracejado, em vermelho quando come.</li>
             <li>Tocou no número errado? Toque no certo antes de escolher o peão.</li>
             <li>
+              Quem não pode mover com nenhum número (todos os peões presos atrás de uma torre, por exemplo) tem a vez
+              passada sozinha, sem jogar o dado, até poder andar de novo.
+            </li>
+            <li>
               <strong>Desfazer</strong> volta quantas jogadas for preciso. A partida fica salva neste aparelho.
             </li>
           </ul>

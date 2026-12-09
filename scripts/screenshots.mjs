@@ -9,7 +9,8 @@
 import { mkdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 
-import { beforeFirstFinish, bonusGame, finishedGame, midGame, turboGame } from './examples.mjs';
+import { describeOption } from '../src/ui/format.ts';
+import { beforeFirstFinish, beforeLock, bonusGame, finishedGame, midGame, turboGame } from './examples.mjs';
 
 const { chromium } = await import(process.env.PLAYWRIGHT ?? 'playwright-core');
 const BASE = process.env.BASE ?? 'http://localhost:4173/ludo-mesa/';
@@ -18,13 +19,14 @@ const OUT = fileURLToPath(new URL('../docs/screenshots/', import.meta.url));
 const mid = midGame();
 const bonus = bonusGame();
 const finish = beforeFirstFinish();
+const lock = beforeLock();
 const finished = finishedGame();
 const turbo = turboGame();
 
 const browser = await chromium.launch({ executablePath: process.env.CHROME ?? '/usr/bin/google-chrome' });
 await mkdir(OUT, { recursive: true });
 
-const saveOf = (game) => JSON.stringify({ schemaVersion: 1, savedAt: '2026-12-04T21:30:00.000Z', game });
+const saveOf = (game) => JSON.stringify({ schemaVersion: 2, savedAt: '2026-12-04T21:30:00.000Z', game });
 
 const VIEWPORTS = {
   // A phone, upright.
@@ -101,6 +103,17 @@ await shoot('game-phone-pick', { device: 'phone', theme: 'light', game: mid.game
 await shoot('game-phone-dark', { device: 'phone', theme: 'dark', game: mid.game, before: roll(mid.roll) });
 await shoot('game-phone-bonus', { device: 'phone', theme: 'light', game: bonus, full: true });
 await shoot('game-tablet-finish', { device: 'tablet', theme: 'light', game: finish.game, before: finishFirst });
+// The move that locks the next player behind a tower: their turn passes at once.
+await shoot('game-tablet-locked', {
+  device: 'tablet',
+  theme: 'light',
+  game: lock.game,
+  before: async (page) => {
+    await roll(lock.roll)(page);
+    await page.locator('.option').filter({ hasText: describeOption(lock.game.config, lock.option, lock.roll) }).click();
+    await page.locator('.toast').waitFor();
+  },
+});
 
 // Result
 await shoot('result-phone', { device: 'phone', theme: 'light', game: finished, full: true });

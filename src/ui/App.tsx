@@ -2,8 +2,10 @@ import { useEffect, useState } from 'react';
 
 import {
   DEFAULT_RULES,
+  countPlays,
   createGame,
   getState,
+  passLocked,
   play,
   rematch,
   undo,
@@ -109,14 +111,16 @@ export function App() {
             ))}
           </ul>
           <p className="boot__summary">
-            {rulesName(rules)} · {plural(saved.history.length, 'jogada', 'jogadas')} · salva em{' '}
+            {rulesName(rules)} · {plural(countPlays(saved.history), 'jogada', 'jogadas')} · salva em{' '}
             {formatDateTime(boot.savedAt)}
           </p>
           <button
             type="button"
             className="button button--primary button--big"
             onClick={() => {
-              setGame(boot.game);
+              // A game saved while its player was locked (or by an older
+              // version) passes those turns now.
+              setGame(passLocked(boot.game));
               setBoot(null);
             }}
           >
@@ -151,7 +155,8 @@ export function App() {
       <GameScreen
         game={game}
         onPlay={(move: Move) => {
-          const next = play(game, move);
+          // Players who cannot move with any number skip their turn.
+          const next = passLocked(play(game, move));
           setGame(next);
           return next;
         }}

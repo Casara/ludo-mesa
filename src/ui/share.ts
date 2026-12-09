@@ -1,6 +1,6 @@
 /** Sharing the app or a result: the system share sheet, or the clipboard. */
 
-import { COLOR_LABELS, getState, highlights, ranking, type Game } from '../domain/index.ts';
+import { COLOR_LABELS, countPlays, getState, highlights, ranking, type Game } from '../domain/index.ts';
 import { nameList, ordinal, plural, rulesName } from './format.ts';
 
 export interface ShareContent {
@@ -41,7 +41,7 @@ export function resultShareText(game: Game): string {
   const winner = entries[0];
 
   return [
-    `Ludo Mesa · ${rulesName(config.rules)} · ${plural(state.history.length, 'jogada', 'jogadas')}`,
+    `Ludo Mesa · ${rulesName(config.rules)} · ${plural(countPlays(state.history), 'jogada', 'jogadas')}`,
     winner === undefined ? '' : `${name(winner.player)} venceu!`,
     ...entries.map((entry) => {
       const head = `${ordinal(entry.position)} ${name(entry.player)} (${color(entry.player)})`;

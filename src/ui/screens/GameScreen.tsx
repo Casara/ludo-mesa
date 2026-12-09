@@ -50,10 +50,12 @@ export function GameScreen({ game, onPlay, onUndo }: GameScreenProps) {
   const record = (move: Move) => {
     const next = onPlay(move);
     const after = getState(next);
-    const event = after.history.at(-1);
+    // The move, then any locked turns the app passed after it.
+    const [event, ...passed] = after.history.slice(state.history.length);
     if (event === undefined) return;
     const place = event.finished ? after.finishOrder.indexOf(event.player) + 1 : null;
-    showToast(eventToast(config, event, place));
+    const lines = [eventToast(config, event, place), ...passed.map((e) => eventToast(config, e, null))];
+    showToast(lines.filter((line) => line !== null).join(' · ') || null);
     if (event.finished && after.status === 'playing') setAnnounced(next.moves.length);
   };
 
@@ -72,7 +74,8 @@ export function GameScreen({ game, onPlay, onUndo }: GameScreenProps) {
   };
 
   const undo = () => {
-    const last = state.history.at(-1);
+    // Undo takes back the last move made, with the locked turns after it.
+    const last = state.history.findLast((event) => event.move.kind !== 'locked');
     showToast(last === undefined ? null : `Desfeito: ${describeEvent(config, last)}`);
     onUndo();
   };

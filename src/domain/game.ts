@@ -64,7 +64,16 @@ export interface BonusMove {
   readonly piece: number;
 }
 
-export type Move = PieceMove | PassMove | BonusMove;
+/**
+ * The turn passed with no roll: no number from 1 to 6 lets any of the
+ * player's pieces move (a tower blocks them all, say). Recorded by
+ * passLocked, so nobody rolls a die that cannot matter.
+ */
+export interface LockedMove {
+  readonly kind: 'locked';
+}
+
+export type Move = PieceMove | PassMove | BonusMove | LockedMove;
 
 export interface Game {
   readonly config: GameConfig;
@@ -90,7 +99,7 @@ export interface Option {
 export interface Event {
   readonly player: number;
   readonly move: Move;
-  /** The die; null for a bonus advance. */
+  /** The die; null for a bonus advance and a locked turn. */
   readonly roll: Roll | null;
   readonly steps: number;
   readonly piece: number | null;
@@ -352,6 +361,11 @@ function applyOption(config: GameConfig, sim: Sim, player: number, option: Optio
   return false;
 }
 
+/** No number on the die lets the current player move. */
+function lockedSim(config: GameConfig, sim: Sim): boolean {
+  return !sim.over && sim.phase === 'roll' && ROLLS.every((roll) => rollOptions(config, sim, roll).length === 0);
+}
+
 /** Ends the move: the same player rolls again, or the turn passes. */
 function endTurn(sim: Sim, again: boolean): boolean {
   sim.phase = 'roll';
@@ -399,6 +413,14 @@ function step(config: GameConfig, sim: Sim, move: Move): void {
   }
 
   if (sim.phase !== 'roll') throw new GameError('Use primeiro o avanço bônus.');
+
+  if (move.kind === 'locked') {
+    if (!lockedSim(config, sim)) throw new GameError('Há número no dado que permite mover: a vez não passa sozinha.');
+    endTurn(sim, false);
+    sim.history.push({ ...base, roll: null, steps: 0, piece: null, from: null, to: null, again: false });
+    return;
+  }
+
   if (!isRoll(move.roll)) throw new GameError('O dado vai de 1 a 6.');
   const roll = move.roll;
   const options = rollOptions(config, sim, roll);
@@ -489,11 +511,45 @@ export function playRoll(game: Game, roll: Roll, piece?: number): Game {
   return play(game, { kind: 'move', roll, piece: piece ?? options[0]?.piece ?? 0 });
 }
 
-export function canUndo(game: Game): boolean {
-  return game.moves.length > 0;
+/** Whether no number on the die lets the current player move. */
+export function isLocked(game: Game): boolean {
+  return lockedSim(game.config, replay(game));
 }
 
+/**
+ * Passes the turn of every player in a row who cannot move with any
+ * number (recorded as 'locked' moves), so the next one who can is to
+ * play. When every player still in the game is locked, nothing passes:
+ * the turns then go on with the die, as on a real board.
+ */
+export function passLocked(game: Game): Game {
+  const remaining = game.config.players.length - replay(game).finishOrder.length;
+  let next = game;
+  let passed = 0;
+  while (isLocked(next)) {
+    if (passed >= remaining - 1) return game;
+    next = play(next, { kind: 'locked' });
+    passed += 1;
+  }
+  return next;
+}
+
+/** The moves a player made: every event but a locked turn passed by the app. */
+export function countPlays(history: readonly Event[]): number {
+  return history.filter((event) => event.move.kind !== 'locked').length;
+}
+
+export function canUndo(game: Game): boolean {
+  return game.moves.some((move) => move.kind !== 'locked');
+}
+
+/**
+ * Takes back the last move a player made, with the locked turns passed
+ * after it: they followed from that move.
+ */
 export function undo(game: Game): Game {
   if (!canUndo(game)) throw new GameError('Não há jogada para desfazer.');
-  return { ...game, moves: game.moves.slice(0, -1) };
+  let end = game.moves.length;
+  while (game.moves[end - 1]?.kind === 'locked') end -= 1;
+  return { ...game, moves: game.moves.slice(0, end - 1) };
 }

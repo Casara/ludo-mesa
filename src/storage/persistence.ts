@@ -15,10 +15,13 @@ export const GAME_KEY = `${KEY_PREFIX}game`;
 export const SETUP_KEY = `${KEY_PREFIX}last-setup`;
 
 /**
- * Bumped whenever the saved shape changes. A save from another version is
- * reported as invalid rather than guessed at.
+ * Bumped whenever the saved shape changes. A save this version cannot read
+ * (a newer one, say) is reported as invalid rather than guessed at.
  */
-export const SCHEMA_VERSION = 1;
+// 2: adds the 'locked' move. A version 1 save is a version 2 save without
+// it, so both load.
+export const SCHEMA_VERSION = 2;
+const READABLE_VERSIONS: readonly number[] = [1, 2];
 
 interface SavedGame {
   readonly schemaVersion: number;
@@ -81,6 +84,8 @@ function parseMove(value: unknown): Move | null {
       return isInteger(value.roll) ? ({ kind: 'pass', roll: value.roll } as Move) : null;
     case 'bonus':
       return isInteger(value.piece) ? { kind: 'bonus', piece: value.piece } : null;
+    case 'locked':
+      return { kind: 'locked' };
     default:
       return null;
   }
@@ -110,7 +115,7 @@ export function loadGame(store: KeyValueStore): LoadResult {
   if (!isRecord(saved)) {
     return { status: 'invalid', reason: 'Os dados salvos estão corrompidos.' };
   }
-  if (saved.schemaVersion !== SCHEMA_VERSION) {
+  if (typeof saved.schemaVersion !== 'number' || !READABLE_VERSIONS.includes(saved.schemaVersion)) {
     return { status: 'invalid', reason: 'A partida salva é de uma versão incompatível do aplicativo.' };
   }
 

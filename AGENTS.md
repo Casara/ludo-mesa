@@ -71,7 +71,8 @@ nothing else from `src` and no React; `src/storage` imports no React or UI.
   positions, whose turn it is, extra rolls, a pending bonus, the 6s in a
   row, who finished and the statistics are all derived by replaying the
   moves (`getState`). Never add stored fields that duplicate derived state:
-  undo is `moves.slice(0, -1)` and relies on this.
+  undo drops moves from the end (the last move a player made, with the
+  locked turns after it) and relies on this.
 - **The turn is derived, not positional.** Unlike Bozó Placar, move `i` is
   not player `i % n`: a 6, a capture with "jogada extra" or a bonus keep the
   same player, and finished players are skipped. Only the replay knows.
@@ -123,6 +124,7 @@ The larger decisions are recorded as ADRs in
 - [0005](docs/architecture/adr-0005-physical-dice-only.md) physical dice only
 - [0006](docs/architecture/adr-0006-configurable-rules.md) the manual's options, as presets and a custom set
 - [0007](docs/architecture/adr-0007-svg-board-seats-by-color.md) the board in SVG; players sit at their color
+- [0008](docs/architecture/adr-0008-locked-turns.md) locked turns pass without a roll
 
 Write a new ADR (next number, same format) for a decision that had real
 alternatives or would be costly to reverse; smaller ones stay in the list
@@ -148,6 +150,10 @@ below. ADRs are not edited to change a decision: a new one supersedes them.
   another app's name or look in the UI.
 - **Moving is mandatory**; a roll with no possible move is recorded as a
   pass at once, with a toast. A voided third 6 also passes.
+- **A locked player's turn passes without a roll** (ADR 0008): when no
+  number lets them move, `passLocked` records a `locked` move after each
+  move and on resume. `play` itself stays a single move, so saves replay
+  as played. The UI never applies a move without `passLocked` after it.
 - **"Mover sozinho quando só há um movimento"** is a setting in the config,
   not a rule: off by default, so everyone sees the move.
 - **Combinations the manual does not detail** are decided in the domain and
@@ -169,10 +175,12 @@ below. ADRs are not edited to change a decision: a new one supersedes them.
 
 - `game.test.ts`: every option of the manual and every combination in
   `docs/regras.md`, built from real sequences of rolls.
-- `property.test.ts`: 40 seeded random games under random rules, up to
-  3000 moves each: pieces stay on the board, replaying a JSON copy gives the
-  same state, undo matches the shorter replay, captures equal pieces lost.
-  A failure names its seed.
+- `property.test.ts`: 40 seeded random games under random rules, and 40
+  four-player classic games (where towers lock players), up to 3000 moves
+  each, played as the app does (`passLocked` after every move): pieces stay
+  on the board, replaying a JSON copy gives the same state, undo matches
+  the shorter replay, every locked turn was legal, captures equal pieces
+  lost. A failure names its seed.
 - `ranking.test.ts`, `persistence.test.ts` (with `memoryStore()`, never the
   real localStorage), `share.test.ts`.
 

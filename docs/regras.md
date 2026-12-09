@@ -165,6 +165,15 @@ Mudar qualquer opção depois de escolher um preset transforma a partida em
 6. **Joga de novo** se tirou 6 (respeitando a regra dos três 6), se
    capturou e a regra dá jogada extra, ou se ainda tem um avanço bônus a
    usar. Senão, a vez passa para o próximo jogador.
+7. **Jogador trancado:** se nenhum número de 1 a 6 permite ao próximo
+   jogador mover algum peão (todos presos atrás de uma torre, por
+   exemplo), o app passa a vez dele sozinho, sem pedir o dado, e avisa
+   ("Ana não pode mover com nenhum número: passa a vez"). Pelas regras ele
+   jogaria o dado e passaria; o app só poupa esse lance inútil. A
+   passagem fica no histórico, não conta como jogada e é desfeita junto
+   com a jogada que a causou. Se todos os jogadores ainda em jogo
+   estiverem trancados, o app não passa nenhuma vez: segue com o dado,
+   como num tabuleiro de verdade.
 
 ### Combinações que o manual não detalha
 

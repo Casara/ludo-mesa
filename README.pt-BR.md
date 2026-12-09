@@ -29,6 +29,8 @@ Read this in [English](README.md).
   **Personalizado**. As regras da partida em andamento ficam a um toque.
 - Um número que nenhum peão pode usar passa a vez sozinho, com aviso. Fora
   isso, mover é obrigatório.
+- Quem não pode mover com nenhum número (todos os peões presos atrás de uma
+  torre, por exemplo) tem a vez passada sem jogar o dado, até poder andar.
 - 2 a 4 jogadores, cada um no canto da sua cor, no sentido horário.
 - A partida continua depois do vencedor para definir todas as posições (ou
   para no vencedor, como no Turbo). O resultado mostra a ordem de chegada
@@ -90,6 +92,12 @@ No celular, o tabuleiro fica em cima:
 Quando alguém termina e a partida continua pelas outras posições:
 
 <img src="docs/screenshots/game-tablet-finish.png" alt="Duda terminou em 1º: um aviso conta, e a partida continua">
+
+Quando uma jogada deixa o próximo jogador sem nenhum número que o faça andar
+(aqui, a torre da Ana na saída vermelha barra o último peão da Bia), a vez dele
+passa sozinha:
+
+<img src="docs/screenshots/game-tablet-locked.png" alt="A torre da Ana barra o peão da Bia: a vez da Bia passa">
 
 ### Resultado
 

@@ -27,6 +27,10 @@ the versioning follows [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- A player who cannot move with any number (every piece stuck behind a
+  tower, say) has the turn passed without rolling, recorded in the log,
+  until they can move. Undo takes it back with the move that caused it.
+  Saved games move to version 2; version 1 saves still load.
 - Each piece on the board shows its number, the one the moves and the log
   use ("Peão 2: anda 3"), so it can be found at a glance.
 

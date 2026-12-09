@@ -230,6 +230,7 @@ export function describeOption(config: GameConfig, option: Option, steps: number
 /** One line of the move log: "Ana: 4 · peão 2 anda 4 · come o peão de Caio". */
 export function describeEvent(config: GameConfig, event: Event): string {
   const who = playerName(config, event.player);
+  if (event.move.kind === 'locked') return `${who}: nenhum número serve · passa a vez`;
   const parts: string[] = [event.roll === null ? `${who}: bônus +${event.steps}` : `${who}: ${event.roll}`];
   if (event.voided) parts.push('terceiro 6 seguido, não vale');
   else if (event.piece === null) parts.push('nenhum peão pode andar');
@@ -250,6 +251,7 @@ export function describeEvent(config: GameConfig, event: Event): string {
 /** The toast after a move: only what changes the board beyond the move itself. */
 export function eventToast(config: GameConfig, event: Event, place: number | null): string | null {
   const who = playerName(config, event.player);
+  if (event.move.kind === 'locked') return `${who} não pode mover com nenhum número: passa a vez`;
   if (event.voided) return `Terceiro 6 seguido de ${who}: não vale, a vez passa`;
   if (event.piece === null) return `${who} tirou ${event.roll ?? ''}: nenhum peão pode andar`;
   const lines: string[] = [];

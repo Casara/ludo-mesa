@@ -9,6 +9,7 @@ import {
   createGame,
   getState,
   legalMoves,
+  passLocked,
   play,
 } from '../src/domain/index.ts';
 
@@ -55,7 +56,8 @@ export function playUntil(config, seed, stop) {
     }
     const roll = 1 + Math.floor(random() * 6);
     const options = legalMoves(game, roll);
-    game = play(game, options.length === 0 ? { kind: 'pass', roll } : choose(random, options).move);
+    // As the app does: players who cannot move with any number are passed.
+    game = passLocked(play(game, options.length === 0 ? { kind: 'pass', roll } : choose(random, options).move));
   }
   return game;
 }
@@ -115,4 +117,26 @@ export function finishedGame() {
 /** A finished Turbo game with three players, stopped at the winner. */
 export function turboGame() {
   return playUntil(config(preset('turbo'), [PLAYERS[0], PLAYERS[2], PLAYERS[3]]), 2, () => false);
+}
+
+/** A move whose result locks the next player: the app passes their turn. */
+function lockingMove(g) {
+  if (getState(g).phase !== 'roll') return null;
+  for (const roll of [1, 2, 3, 4, 5, 6]) {
+    for (const option of legalMoves(g, roll)) {
+      const after = play(g, option.move);
+      if (passLocked(after) !== after) return { roll, option };
+    }
+  }
+  return null;
+}
+
+/** Classic rules, four players: the next move locks a player behind a tower. */
+export function beforeLock() {
+  for (let seed = 1; seed < 400; seed++) {
+    const game = playUntil(config(preset('classico')), seed, (g) => lockingMove(g) !== null);
+    const found = lockingMove(game);
+    if (found !== null) return { game, ...found };
+  }
+  throw new Error('no locking move found');
 }

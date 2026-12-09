@@ -28,6 +28,8 @@ Leia isto em [português (Brasil)](README.pt-BR.md).
   **Personalizado**. The rules of the game in progress are one tap away.
 - A roll that no piece can use is passed on its own, with a notice. Moving
   is mandatory otherwise.
+- A player who cannot move with any number (every piece stuck behind a
+  tower, say) has the turn passed without rolling, until they can move.
 - 2 to 4 players, each at their color's corner, playing clockwise.
 - Play goes on after the winner to rank everyone (or stops at the winner,
   as in Turbo). The result lists the order of finishing and the highlights:
@@ -89,6 +91,11 @@ On a phone the board is on top:
 When someone finishes and the game goes on for the other places:
 
 <img src="docs/screenshots/game-tablet-finish.png" alt="Duda finished first: a dialog announces it, and the game goes on">
+
+When a move leaves the next player with no number that moves (here, Ana's
+tower on the red start blocks Bia's last piece), their turn passes on its own:
+
+<img src="docs/screenshots/game-tablet-locked.png" alt="Ana's tower blocks Bia's piece: Bia's turn passes">
 
 ### Result
 

@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 
-import { getState, highlights, ranking, type Game, type HighlightKind } from '../../domain/index.ts';
+import { countPlays, getState, highlights, ranking, type Game, type HighlightKind } from '../../domain/index.ts';
 import { Board } from '../components/Board.tsx';
 import { ShareIcon, UndoIcon } from '../components/Icons.tsx';
 import { nameList, ordinal, playerName, plural, rulesName } from '../format.ts';
@@ -34,7 +34,7 @@ export function ResultScreen({ game, onRematch, onNewSetup, onUndo, onShare }: R
     <main className="screen result">
       <section className="result__main" aria-labelledby="result-title">
         <p className="result__eyebrow">
-          Fim de jogo · {rulesName(config.rules)} · {plural(state.history.length, 'jogada', 'jogadas')}
+          Fim de jogo · {rulesName(config.rules)} · {plural(countPlays(state.history), 'jogada', 'jogadas')}
         </p>
         <h1 id="result-title" className="result__title">
           {winner === undefined ? 'Fim de jogo' : `${name(winner.player)} venceu!`}

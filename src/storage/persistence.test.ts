@@ -85,6 +85,19 @@ describe('saving and recovering a game', () => {
     if (loaded.status === 'invalid') expect(loaded.reason).toMatch(/versão/);
   });
 
+  it('reads a save from version 1, before locked turns existed', () => {
+    const loaded = loadGame(storeWith({ schemaVersion: 1, savedAt: '2026-12-04T20:00:00Z', game: sampleGame() }));
+    expect(loaded.status).toBe('ok');
+    if (loaded.status === 'ok') expect(loaded.game).toEqual(sampleGame());
+  });
+
+  it('rejects a locked turn where the player could move', () => {
+    const game = { ...sampleGame(), moves: [...sampleGame().moves, { kind: 'locked' }] };
+    const loaded = loadGame(storeWith({ schemaVersion: SCHEMA_VERSION, savedAt: '', game }));
+    // Red has a piece out and three in the base: a 6 moves, so no locked turn.
+    expect(loaded.status).toBe('invalid');
+  });
+
   it('rejects incomplete or malformed data', () => {
     const good = sampleGame();
     const broken: unknown[] = [

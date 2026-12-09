@@ -31,11 +31,12 @@ import {
   getState,
   highlights,
   legalMoves,
+  passLocked,
   play,
   ranking,
 } from '../src/domain/index.ts';
-import { RULE_GROUPS, chosen, describeEvent, describeOption, reminder, rulesName, rulesSummary } from '../src/ui/format.ts';
-import { PLAYERS, beforeFirstFinish, bonusGame, finishedGame, midGame, turboGame } from './examples.mjs';
+import { RULE_GROUPS, chosen, describeEvent, describeOption, eventToast, reminder, rulesName, rulesSummary } from '../src/ui/format.ts';
+import { PLAYERS, beforeFirstFinish, beforeLock, bonusGame, finishedGame, midGame, turboGame } from './examples.mjs';
 
 const root = (path) => fileURLToPath(new URL(`../${path}`, import.meta.url));
 const FONT = 'Inter';
@@ -501,7 +502,10 @@ const badge = (label, accent = false) =>
 const mid = midGame();
 const bonus = bonusGame();
 const finish = beforeFirstFinish();
-const afterFinish = play(finish.game, finish.option.move);
+// As the app records a move: the locked turns after it pass too.
+const afterFinish = passLocked(play(finish.game, finish.option.move));
+const lock = beforeLock();
+const afterLock = passLocked(play(lock.game, lock.option.move));
 const finished = finishedGame();
 const turbo = turboGame();
 
@@ -732,6 +736,30 @@ function finishDialog() {
   ], { name: 'Vitória', wide: true, actions: [button('Continuar a partida')] });
 }
 
+/** The toast (ToastRegion.tsx): centered at the bottom of the window. */
+function toastOver(screenFrame, message) {
+  const height = 46;
+  const toast = row('Aviso', [text(message, 15, 600, 'on-brand')], { sizingH: 'hug', fill: v('brand'), cornerRadius: 10, padding: [12, 18, 12, 18] });
+  const strip = {
+    type: 'frame',
+    name: 'Avisos',
+    x: 0,
+    y: screenFrame.height - 16 - height,
+    width: screenFrame.width,
+    height,
+    props: { fill: null, absolute: true, layout: 'horizontal', mainAlign: 'center', crossAlign: 'center' },
+    children: [toast],
+  };
+  return { ...screenFrame, children: [...screenFrame.children, strip] };
+}
+
+/** A move that locks the next player behind a tower: their turn passes at once. */
+function lockedToast() {
+  const events = getState(afterLock).history.slice(getState(lock.game).history.length);
+  const message = events.map((event) => eventToast(afterLock.config, event, null)).filter((line) => line !== null).join(' · ');
+  return { ...toastOver(gameTablet('Partida · tablet', afterLock), message), name: 'Partida · vez passada' };
+}
+
 // ---------- Result ----------
 
 const HIGHLIGHT_LABELS = { captures: 'Mais capturas', sixes: 'Mais 6 tirados', lost: 'Mais peões comidos' };
@@ -801,6 +829,11 @@ function rulesDialog(wide) {
         text(`${choice.label}: ${choice.detail}`, 14, 400, 'text', { sizingH: 'fill' }),
       ], { gap: 2, padding: [0, 0, 8, 0], ...BOTTOM_LINE });
     }),
+    text('No app', 17, 800),
+    bullet('Um anel escuro marca os peões que podem andar; o destino aparece tracejado, em vermelho quando come.'),
+    bullet('Tocou no número errado? Toque no certo antes de escolher o peão.'),
+    bullet('Quem não pode mover com nenhum número (todos os peões presos atrás de uma torre, por exemplo) tem a vez passada sozinha, sem jogar o dado, até poder andar de novo.'),
+    bullet('Desfazer volta quantas jogadas for preciso. A partida fica salva neste aparelho.'),
   ], { name: wide ? 'Regras · tablet' : 'Regras', wide, tall: true });
 }
 
@@ -907,6 +940,7 @@ const pages = [
     [gamePhone('Partida · escolher o peão', mid.game, mid.roll), 'Escuro'],
     [gamePhone('Partida · avanço bônus', bonus), 'Claro'],
     [finishDialog(), 'Claro'],
+    [lockedToast(), 'Claro'],
   ]],
   ['Resultado', [
     [resultScreen('Resultado · tablet', finished, true), 'Claro'],
